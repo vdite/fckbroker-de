@@ -1,0 +1,14 @@
+# Build context = only what the Dockerfile copies. Everything else stays out:
+# local data, exports, backups, internal notes (todo.md), tests, tools, dist/.
+*
+!app/fckb/
+!app/data/
+!LICENSE
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+**/state.json
+**/*.tmp
+**/secret.key
+**/*.eml
+**/fckbroker-de-export*.json

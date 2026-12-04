@@ -1,0 +1,131 @@
+# fckbroker-de as a ZimaOS app (works the same on CasaOS). Version 0.2.5.
+#
+# 1. ZimaOS: App Store -> "+" (custom app) -> Import -> upload or paste this file.
+# 2. Before "Install", set FCKB_PASSWORD (at least 12 characters). While it is missing,
+#    the placeholder or shorter, the UI stays locked.
+# 3. Open http://<zimaos-ip>:8417 (login: any user name, the password from step 2).
+#
+# The image is built by GitHub Actions from the tagged source (amd64 + arm64) and pulled from
+# ghcr.io. Without a registry: build it on the device (docker build -t fckbroker-de:0.2.5 .) and
+# set image: fckbroker-de:0.2.5 below; ZimaOS then reports a failed pull and uses the local image.
+# Update: change the version in the image tag (app settings). There is deliberately no "latest".
+# Data: /DATA/AppData/fckbroker-de/data/state.json (personal data, readable only by the app user).
+# Do not expose the app to the internet. It is meant for the home network behind NAT.
+name: fckbroker-de
+
+services:
+  fckbroker-de:
+    image: ghcr.io/vdite/fckbroker-de:0.2.5
+    container_name: fckbroker-de
+    restart: unless-stopped
+    ports:
+      - target: 8080
+        published: "8417"
+        protocol: tcp
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      # ZimaOS provides PUID/PGID (usually 1000), so the files belong to the ZimaOS user.
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      FCKB_PASSWORD: "bitte-aendern"
+      FCKB_SEND_ENABLED: "0"
+      FCKB_SMTP_HOST: ""
+      FCKB_SMTP_PORT: "587"
+      FCKB_SMTP_USER: ""
+      FCKB_SMTP_PASS: ""
+      FCKB_SMTP_FROM: ""
+      FCKB_MAX_PER_DAY: "10"
+    volumes:
+      - type: bind
+        source: /DATA/AppData/${AppID:-fckbroker-de}/data
+        target: /data
+    read_only: true
+    tmpfs:
+      - /tmp:size=8m
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    x-casaos:
+      envs:
+        - container: FCKB_PASSWORD
+          description:
+            en_us: Password for the web UI, at least 12 characters. Missing, placeholder or shorter = UI stays locked.
+            de_de: Passwort für die Weboberfläche, mindestens 12 Zeichen. Fehlt es, Platzhalter oder kürzer = Oberfläche bleibt gesperrt.
+        - container: FCKB_SEND_ENABLED
+          description:
+            en_us: 1 = allow sending via SMTP (each mail needs a confirmation click). 0 = drafts only.
+            de_de: 1 = Versand per SMTP erlauben (jede Mail mit Bestätigungsklick). 0 = nur Entwürfe.
+        - container: FCKB_SMTP_HOST
+          description:
+            en_us: SMTP server, e.g. smtp.mailbox.org
+            de_de: SMTP-Server, z. B. smtp.mailbox.org
+        - container: FCKB_SMTP_PORT
+          description:
+            en_us: 587 (STARTTLS) or 465 (TLS)
+            de_de: 587 (STARTTLS) oder 465 (TLS)
+        - container: FCKB_SMTP_USER
+          description:
+            en_us: SMTP login
+            de_de: SMTP-Benutzername
+        - container: FCKB_SMTP_PASS
+          description:
+            en_us: SMTP (app) password
+            de_de: SMTP-(App-)Passwort
+        - container: FCKB_SMTP_FROM
+          description:
+            en_us: Sender address (empty = profile email)
+            de_de: Absenderadresse (leer = E-Mail aus dem Profil)
+        - container: FCKB_MAX_PER_DAY
+          description:
+            en_us: Max. emails per day via SMTP
+            de_de: Max. E-Mails pro Tag per SMTP
+      ports:
+        - container: "8080"
+          description:
+            en_us: Web UI
+            de_de: Weboberfläche
+      volumes:
+        - container: /data
+          description:
+            en_us: Profile, approvals and requests (personal data)
+            de_de: Profil, Freigaben und Anfragen (personenbezogene Daten)
+
+
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: fckbroker-de
+  category: Utilities
+  author: fckbroker-de
+  developer: fckbroker-de (based on f-ck_data_brokers, MIT)
+  icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxZjVmYmYiLz48cGF0aCBkPSJNMzIgMTBsMTcgNnYxM2MwIDExLTcgMjAtMTcgMjUtMTAtNS0xNy0xNC0xNy0yNVYxNnoiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjQgMzJoMTZNMjQgMzJsNS01TTI0IDMybDUgNSIgc3Ryb2tlPSIjMWY1ZmJmIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDMyIDMyKSIvPjwvc3ZnPg=="
+  # Deliberately no screenshot or thumbnail URLs: the dashboard would load them from the internet.
+  screenshot_link: []
+  thumbnail: ""
+  title:
+    en_us: fckbroker-de
+    de_de: fckbroker-de
+  tagline:
+    en_us: GDPR requests to data brokers relevant for Germany
+    de_de: DSGVO-Anfragen an deutschlandrelevante Datenbroker
+  description:
+    en_us: Self-hosted helper for GDPR requests (Art. 15/17/21) to a curated allowlist of data brokers relevant for people in Germany. Every recipient must be approved individually; no automatic list updates, no telemetry, sending off by default.
+    de_de: Selbst betriebener Helfer für DSGVO-Anfragen (Art. 15/17/21) an eine kuratierte Liste deutschlandrelevanter Datenbroker. Jeder Empfänger wird einzeln freigegeben; keine automatischen Listen-Updates, keine Telemetrie, Versand standardmäßig aus.
+  tips:
+    before_install:
+      en_us: Set FCKB_PASSWORD to at least 12 characters, otherwise the UI stays locked. The app holds personal data; do not expose it to the internet.
+      de_de: FCKB_PASSWORD auf mindestens 12 Zeichen setzen, sonst bleibt die Oberfläche gesperrt. Die App enthält personenbezogene Daten; nicht ins Internet freigeben.
+  index: /
+  port_map: "8417"
+  scheme: http
+  hostname: ""

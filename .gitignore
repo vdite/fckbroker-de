@@ -1,0 +1,21 @@
+# Local data (personal data!) and secrets
+/data/
+*.env
+.env*
+secret.key
+state.json
+state.tmp
+*.tmp
+# Exports, mail files and backups contain personal data. Backups only ever go to backups/.
+fckbroker-de-export*.json
+*.eml
+/backups/
+# Internal notes and agent files never go into the repo
+agents_chat.md
+todo.md
+*.plan.md
+notes/
+__pycache__/
+*.pyc
+.DS_Store
+/dist/
