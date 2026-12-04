@@ -57,7 +57,15 @@ Dafür gibt es die eigene Datei [`zimaos.yml`](zimaos.yml). Sie enthält die Zim
 1. **Stacks → Add stack → Web editor** → Inhalt von [`portainer-stack.yml`](portainer-stack.yml) einfügen und `FCKB_PASSWORD` ändern (mindestens 12 Zeichen) → **Deploy**. Portainer lädt das Image selbst.
 2. Öffnen: `http://<host-ip>:8417`.
 
-Die Daten liegen im Docker-Volume `fckbroker-data`.
+Die Daten liegen in `/DATA/AppData/fckbroker-de/data`.
+
+**Umzug aus dem alten Docker-Volume** (Stacks bis 0.2.5 vom 04.12.2026 nutzten das Volume `fckbroker-data`): per SSH einmal kopieren, dann den Stack mit der aktuellen `portainer-stack.yml` aktualisieren. Die App übernimmt die kopierten Dateien beim Start selbst.
+```sh
+docker volume ls | grep fckbroker-data          # Name, z. B. fckbroker_fckbroker-data
+sudo mkdir -p /DATA/AppData/fckbroker-de/data
+docker run --rm -v <volume-name>:/von:ro -v /DATA/AppData/fckbroker-de/data:/nach alpine cp -a /von/. /nach/
+```
+Wenn alles da ist, kannst du das alte Volume unter **Volumes** löschen.
 
 **Update auf eine neue Version** (z. B. 0.2.0 → 0.2.5): im Stack die Zeile `image:` auf die neue Version ändern → **Update the stack**. Das Volume bleibt erhalten; Profil, Freigaben und Anfragen werden beim Start automatisch übernommen. Das alte Image kannst du danach unter **Images** löschen.
 
@@ -65,7 +73,7 @@ Die Daten liegen im Docker-Volume `fckbroker-data`.
 
 ## Installation mit Docker Compose (andere Linux-Hosts)
 
-`FCKB_PASSWORD` in [`docker-compose.yml`](docker-compose.yml) setzen (mindestens 12 Zeichen), dann `docker compose up -d`. Die Daten liegen in `./data`.
+`FCKB_PASSWORD` in [`docker-compose.yml`](docker-compose.yml) setzen (mindestens 12 Zeichen), dann `docker compose up -d`. Die Daten liegen in `/DATA/AppData/fckbroker-de/data`.
 
 ## Image selbst bauen (ohne Registry)
 
@@ -77,7 +85,7 @@ Die Daten liegen im Docker-Volume `fckbroker-data`.
 
 ## Hinweise zum Betrieb
 
-Auf ZimaOS liegen die Daten in `/DATA/AppData/fckbroker-de/data/state.json` (Rechte 600). Gehört der Ordner beim ersten Start root, übernimmt die App ihn und läuft danach als `PUID`/`PGID` (ZimaOS setzt meist 1000). Der Container läuft schreibgeschützt, ohne Capabilities außer CHOWN/SETUID/SETGID für diesen einen Schritt und mit `no-new-privileges`.
+Die Daten liegen bei allen drei YAML-Dateien in `/DATA/AppData/fckbroker-de/data/state.json` (Rechte 600). Gehört der Ordner beim ersten Start root, übernimmt die App ihn und läuft danach als `PUID`/`PGID` (ZimaOS setzt meist 1000). Der Container läuft schreibgeschützt, ohne Capabilities außer CHOWN/SETUID/SETGID für diesen einen Schritt und mit `no-new-privileges`.
 
 **Nicht ins Internet freigeben** (keine Portfreigabe, kein Reverse Proxy ohne zusätzliche Anmeldung). Die App spricht nur HTTP mit Basic Auth und ist fürs Heimnetz hinter NAT gedacht.
 

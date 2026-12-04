@@ -2,6 +2,7 @@
 # The image is pulled from ghcr.io (built by GitHub Actions, amd64 + arm64). Offline: import a
 # self-built archive under Images → Import and set image: fckbroker-de:0.2.5.
 # Update: change the version in image: → Update the stack. There is deliberately no "latest".
+# Data: /DATA/AppData/fckbroker-de/data/state.json (personal data, readable only by the app user).
 # Before deploying, set FCKB_PASSWORD (at least 12 characters); while it is missing, the placeholder
 # "bitte-aendern" or shorter, the UI stays locked.
 services:
@@ -13,6 +14,8 @@ services:
       - "8417:8080"
     environment:
       TZ: Europe/Berlin
+      PUID: "1000"
+      PGID: "1000"
       FCKB_PASSWORD: "bitte-aendern"
       FCKB_SEND_ENABLED: "0"
       FCKB_SMTP_HOST: ""
@@ -22,7 +25,7 @@ services:
       FCKB_SMTP_FROM: ""
       FCKB_MAX_PER_DAY: "10"
     volumes:
-      - fckbroker-data:/data
+      - /DATA/AppData/fckbroker-de/data:/data
     read_only: true
     tmpfs:
       - /tmp:size=8m
@@ -35,6 +38,3 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 256m
-
-volumes:
-  fckbroker-data:
