@@ -11,7 +11,7 @@ name: fckbroker-de
 
 services:
   fckbroker-de:
-    image: ghcr.io/vdite/fckbroker-de:0.2.5
+    image: ghcr.io/vdite/fckbroker-de:0.2.6
     build: .
     container_name: fckbroker-de
     restart: unless-stopped

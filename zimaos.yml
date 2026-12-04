@@ -1,4 +1,4 @@
-# fckbroker-de as a ZimaOS app (works the same on CasaOS). Version 0.2.5.
+# fckbroker-de as a ZimaOS app (works the same on CasaOS). Version 0.2.6.
 #
 # 1. ZimaOS: App Store -> "+" (custom app) -> Import -> upload or paste this file.
 # 2. Before "Install", set FCKB_PASSWORD (at least 12 characters). While it is missing,
@@ -6,8 +6,8 @@
 # 3. Open http://<zimaos-ip>:8417 (login: any user name, the password from step 2).
 #
 # The image is built by GitHub Actions from the tagged source (amd64 + arm64) and pulled from
-# ghcr.io. Without a registry: build it on the device (docker build -t fckbroker-de:0.2.5 .) and
-# set image: fckbroker-de:0.2.5 below; ZimaOS then reports a failed pull and uses the local image.
+# ghcr.io. Without a registry: build it on the device (docker build -t fckbroker-de:0.2.6 .) and
+# set image: fckbroker-de:0.2.6 below; ZimaOS then reports a failed pull and uses the local image.
 # Update: change the version in the image tag (app settings). There is deliberately no "latest".
 # Data: /DATA/AppData/fckbroker-de/data/state.json (personal data, readable only by the app user).
 # Do not expose the app to the internet. It is meant for the home network behind NAT.
@@ -15,7 +15,7 @@ name: fckbroker-de
 
 services:
   fckbroker-de:
-    image: ghcr.io/vdite/fckbroker-de:0.2.5
+    image: ghcr.io/vdite/fckbroker-de:0.2.6
     container_name: fckbroker-de
     restart: unless-stopped
     ports:

@@ -201,6 +201,28 @@ class Exposure(Base):
         self.assertIn('uralt%40example.invalid', url)
 
 
+class TakeOver(unittest.TestCase):
+    """Start-up as root without CAP_DAC_READ_SEARCH: a foreign 700 folder must still be taken over (bug in 0.2.5)."""
+
+    def test_each_directory_goes_to_root_before_listing(self):
+        from fckb import __main__ as start
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'data'
+            (root / 'sub').mkdir(parents=True)
+            (root / 'state.json').write_text('{}')
+            (root / 'sub' / 'x').write_text('1')
+            (root / 'link').symlink_to('/etc/passwd')
+            calls = []
+            with mock.patch.object(start.os, 'lchown', side_effect=lambda p, u, g: calls.append((os.path.relpath(p, root), u, g))), \
+                 mock.patch.object(start.os, 'chmod'):
+                start.take_over(str(root), 1000, 1000)
+        self.assertEqual(calls[0], ('.', 0, 0))
+        self.assertEqual(calls[-1], ('.', 1000, 1000))
+        self.assertLess(calls.index(('sub', 0, 0)), calls.index(('sub/x', 1000, 1000)))
+        self.assertIn(('state.json', 1000, 1000), calls)
+        self.assertIn(('link', 1000, 1000), calls)  # the link itself, never its target
+
+
 class Deadlines(unittest.TestCase):
     def test_one_calendar_month(self):
         d = datetime.date

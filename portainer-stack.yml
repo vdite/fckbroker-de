@@ -1,13 +1,13 @@
 # fckbroker-de as a Portainer stack (Stacks → Add stack → Web editor → paste).
 # The image is pulled from ghcr.io (built by GitHub Actions, amd64 + arm64). Offline: import a
-# self-built archive under Images → Import and set image: fckbroker-de:0.2.5.
+# self-built archive under Images → Import and set image: fckbroker-de:0.2.6.
 # Update: change the version in image: → Update the stack. There is deliberately no "latest".
 # Data: /DATA/AppData/fckbroker-de/data/state.json (personal data, readable only by the app user).
 # Before deploying, set FCKB_PASSWORD (at least 12 characters); while it is missing, the placeholder
 # "bitte-aendern" or shorter, the UI stays locked.
 services:
   fckbroker-de:
-    image: ghcr.io/vdite/fckbroker-de:0.2.5
+    image: ghcr.io/vdite/fckbroker-de:0.2.6
     container_name: fckbroker-de
     restart: unless-stopped
     ports:

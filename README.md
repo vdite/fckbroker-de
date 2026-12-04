@@ -36,7 +36,7 @@ Echte Antworten auf Anfragen aus der App, persönliche Daten geschwärzt:
 
 ## Woher das Image kommt
 
-GitHub Actions baut das Image bei jeder Version aus dem getaggten Quellcode, für Intel/AMD (amd64) und ARM (arm64), und legt es in die GitHub Container Registry: `ghcr.io/vdite/fckbroker-de:0.2.5`. Den Ablauf siehst du in [`.github/workflows/image.yml`](.github/workflows/image.yml): erst laufen die Tests, dann wird geprüft, dass das Tag zur Version im Code passt, erst dann wird veröffentlicht. Ein `latest`-Tag gibt es bewusst nicht. Deine Installation ändert sich nur, wenn du selbst die Versionsnummer in deiner YAML-Datei änderst.
+GitHub Actions baut das Image bei jeder Version aus dem getaggten Quellcode, für Intel/AMD (amd64) und ARM (arm64), und legt es in die GitHub Container Registry: `ghcr.io/vdite/fckbroker-de:0.2.6`. Den Ablauf siehst du in [`.github/workflows/image.yml`](.github/workflows/image.yml): erst laufen die Tests, dann wird geprüft, dass das Tag zur Version im Code passt, erst dann wird veröffentlicht. Ein `latest`-Tag gibt es bewusst nicht. Deine Installation ändert sich nur, wenn du selbst die Versionsnummer in deiner YAML-Datei änderst.
 
 Wer keiner Registry vertrauen will, baut das Image selbst (siehe [unten](#image-selbst-bauen-ohne-registry)).
 
@@ -65,9 +65,9 @@ docker volume ls | grep fckbroker-data          # Name, z. B. fckbroker_fckbroke
 sudo mkdir -p /DATA/AppData/fckbroker-de/data
 docker run --rm -v <volume-name>:/von:ro -v /DATA/AppData/fckbroker-de/data:/nach alpine cp -a /von/. /nach/
 ```
-Wenn alles da ist, kannst du das alte Volume unter **Volumes** löschen.
+Wenn alles da ist, kannst du das alte Volume unter **Volumes** löschen. Mit Images bis 0.2.5 muss `PUID`/`PGID` zum Besitzer des kopierten Ordners passen, sonst bricht der Start mit `PermissionError: … /data` ab; ab 0.2.6 übernimmt die App den Ordner selbst.
 
-**Update auf eine neue Version** (z. B. 0.2.0 → 0.2.5): im Stack die Zeile `image:` auf die neue Version ändern → **Update the stack**. Das Volume bleibt erhalten; Profil, Freigaben und Anfragen werden beim Start automatisch übernommen. Das alte Image kannst du danach unter **Images** löschen.
+**Update auf eine neue Version** (z. B. 0.2.0 → 0.2.6): im Stack die Zeile `image:` auf die neue Version ändern → **Update the stack**. Das Volume bleibt erhalten; Profil, Freigaben und Anfragen werden beim Start automatisch übernommen. Das alte Image kannst du danach unter **Images** löschen.
 
 **Ab 0.2.5 gilt:** Solange `FCKB_PASSWORD` fehlt, auf einem Platzhalter (`bitte-aendern`) steht oder kürzer als 12 Zeichen ist, bleibt die Oberfläche gesperrt. Das gilt auch für den Datenexport. Hast du bisher ein kürzeres Passwort, setz vor dem Update ein längeres.
 
@@ -78,10 +78,10 @@ Wenn alles da ist, kannst du das alte Volume unter **Volumes** löschen.
 ## Image selbst bauen (ohne Registry)
 
 - **Docker Compose:** `docker compose up -d --build` baut das Image aus dem Projektordner.
-- **ZimaOS:** Projektordner aufs Gerät kopieren, per SSH `docker build -t fckbroker-de:0.2.5 .`, dann in `zimaos.yml` `image: fckbroker-de:0.2.5` eintragen und importieren. ZimaOS versucht zuerst, das Image aus dem Netz zu laden, meldet einen Fehler und installiert dann mit dem lokalen Image weiter. So steht es im Quellcode der CasaOS-App-Verwaltung, auf der ZimaOS aufbaut.
+- **ZimaOS:** Projektordner aufs Gerät kopieren, per SSH `docker build -t fckbroker-de:0.2.6 .`, dann in `zimaos.yml` `image: fckbroker-de:0.2.6` eintragen und importieren. ZimaOS versucht zuerst, das Image aus dem Netz zu laden, meldet einen Fehler und installiert dann mit dem lokalen Image weiter. So steht es im Quellcode der CasaOS-App-Verwaltung, auf der ZimaOS aufbaut.
 - **Portainer (Archiv):** auf einem Mac mit Apple-Chip für Intel/AMD-Server bauen:
-  `docker buildx build --platform linux/amd64 --provenance=false --sbom=false -t fckbroker-de:0.2.5 --load . && docker save --platform linux/amd64 fckbroker-de:0.2.5 -o dist/fckbroker-de_0.2.5_amd64.tar`
-  Dann in Portainer **Images → Import** und im Stack `image: fckbroker-de:0.2.5` eintragen.
+  `docker buildx build --platform linux/amd64 --provenance=false --sbom=false -t fckbroker-de:0.2.6 --load . && docker save --platform linux/amd64 fckbroker-de:0.2.6 -o dist/fckbroker-de_0.2.6_amd64.tar`
+  Dann in Portainer **Images → Import** und im Stack `image: fckbroker-de:0.2.6` eintragen.
 
 ## Hinweise zum Betrieb
 
@@ -130,7 +130,7 @@ Das Skript führt keinen Code des Originals aus und bricht ab, wenn ein ausgewä
 ## Entwicklung
 
 ```sh
-python3 -m unittest discover -s tests                     # 30 Tests, nur Testdaten
+python3 -m unittest discover -s tests                     # 31 Tests, nur Testdaten
 cd app && FCKB_DATA=/tmp/fckb FCKB_PASSWORD=lokal-test-123 FCKB_PORT=8417 python3 -m fckb
 ```
 

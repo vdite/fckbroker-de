@@ -8,4 +8,4 @@ Inspired by f-ck_data_brokers (MIT), but deliberately built differently:
   * letters in German, citing the GDPR (Art. 15 / 17 / 21)
 """
 
-VERSION = '0.2.5'
+VERSION = '0.2.6'
