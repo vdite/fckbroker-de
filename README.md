@@ -59,7 +59,7 @@ Dafür gibt es die eigene Datei [`zimaos.yml`](zimaos.yml). Sie enthält die Zim
 
 Die Daten liegen in `/DATA/AppData/fckbroker-de/data`.
 
-**Umzug aus dem alten Docker-Volume** (Stacks bis 0.2.5 vom 04.12.2026 nutzten das Volume `fckbroker-data`): per SSH einmal kopieren, dann den Stack mit der aktuellen `portainer-stack.yml` aktualisieren. Die App übernimmt die kopierten Dateien beim Start selbst.
+**Umzug aus dem alten Docker-Volume** (Stacks bis 0.2.5 vom 04.12.2026 nutzten das Volume `fckbroker-data`): **vor dem nächsten Neustart von ZimaOS**, sonst sind die Daten weg. Am besten zuerst in der App unter **Daten** alles als JSON exportieren, dann per SSH einmal kopieren, dann den Stack mit der aktuellen `portainer-stack.yml` aktualisieren. Die App übernimmt die kopierten Dateien beim Start selbst.
 ```sh
 docker volume ls | grep fckbroker-data          # Name, z. B. fckbroker_fckbroker-data
 sudo mkdir -p /DATA/AppData/fckbroker-de/data
@@ -85,7 +85,7 @@ Wenn alles da ist, kannst du das alte Volume unter **Volumes** löschen.
 
 ## Hinweise zum Betrieb
 
-Die Daten liegen bei allen drei YAML-Dateien in `/DATA/AppData/fckbroker-de/data/state.json` (Rechte 600). Gehört der Ordner beim ersten Start root, übernimmt die App ihn und läuft danach als `PUID`/`PGID` (ZimaOS setzt meist 1000). Der Container läuft schreibgeschützt, ohne Capabilities außer CHOWN/SETUID/SETGID für diesen einen Schritt und mit `no-new-privileges`.
+Die Daten liegen bei allen drei YAML-Dateien in `/DATA/AppData/fckbroker-de/data/state.json` (Rechte 600). Das ist Absicht: Auf ZimaOS überleben nur eigene Ordner unter `/DATA` einen Neustart, benannte Docker-Volumes werden dabei gelöscht. Gehört der Ordner beim ersten Start root, übernimmt die App ihn und läuft danach als `PUID`/`PGID` (ZimaOS setzt meist 1000). Der Container läuft schreibgeschützt, ohne Capabilities außer CHOWN/SETUID/SETGID für diesen einen Schritt und mit `no-new-privileges`.
 
 **Nicht ins Internet freigeben** (keine Portfreigabe, kein Reverse Proxy ohne zusätzliche Anmeldung). Die App spricht nur HTTP mit Basic Auth und ist fürs Heimnetz hinter NAT gedacht.
 
